@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ad.size" content="width=300,height=250">
+<title>Баннер</title>
+<style>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* Баннер: пропорции 300x250, ширина — 100% контейнера (в рекламном слоте 300x250 — ровно 300x250).
+   Все размеры внутри — в cqw (1cqw = 1% ширины баннера), перед каждым стоит px-фолбэк для 300px. */
+.banner {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 300 / 250;
+  overflow: hidden;
+  container-type: inline-size;
+  color: #121212;
+  text-decoration: none;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: #f3f0e9;
+  border: 1px solid #d9d4c9;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@supports not (aspect-ratio: 1) {
+  .banner {
+    height: 0;
+    padding-top: 83.333%;
+  }
+}
+
+.banner:focus-visible {
+  outline: 3px solid #ff4d1c;
+  outline-offset: -3px;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 20px;
+  padding: 6.67cqw;
+}
+
+.count {
+  display: block;
+  font-size: 11px;
+  font-size: 3.67cqw;
+  letter-spacing: .08em;
+  font-variant-numeric: tabular-nums;
+  opacity: .5;
+}
+
+.title {
+  display: block;
+  max-width: 85%;
+  margin-top: 12px;
+  margin-top: 4cqw;
+  font-weight: 700;
+  font-size: 28px;
+  font-size: 9.33cqw;
+  line-height: 1.02;
+  letter-spacing: -.035em;
+}
+
+/* --- Слайд 1: светлый, текст слева, растущий график справа --- */
+.slide--1 .text {
+  position: absolute;
+  left: 6.67%;
+  bottom: 8%;
+  width: 44%;
+  font-size: 13px;
+  font-size: 4.33cqw;
+  line-height: 1.3;
+  color: #55524c;
+}
+
+.bars {
+  position: absolute;
+  right: 6.67%;
+  bottom: 8%;
+  display: flex;
+  align-items: flex-end;
+  gap: 6%;
+  width: 36%;
+  height: 38%;
+  border-bottom: 1px solid #121212;
+}
+
+.bar {
+  flex: 1;
+  background: #121212;
+  transform: scaleY(.12);
+  transform-origin: bottom;
+  animation: grow 6s infinite cubic-bezier(.2, .8, .2, 1);
+}
+
+.bar:nth-child(1) { height: 28%; }
+.bar:nth-child(2) { height: 42%; animation-delay: .08s; }
+.bar:nth-child(3) { height: 55%; animation-delay: .16s; }
+.bar:nth-child(4) { height: 72%; animation-delay: .24s; }
+.bar:nth-child(5) { height: 100%; animation-delay: .32s; background: #ff4d1c; }
+
+/* Столбики растут в начале цикла и сбрасываются, пока слайд 1 закрыт слайдом 2 */
+@keyframes grow {
+  0% { transform: scaleY(.12); }
+  18%, 60% { transform: scaleY(1); }
+  64%, 100% { transform: scaleY(.12); }
+}
+
+/* --- Слайд 2: тёмный, «шторкой» наезжает поверх слайда 1 ---
+   Шторка сделана на transform, а не на clip-path: внешний блок едет в одну сторону,
+   содержимое — в обратную, поэтому текст стоит на месте, а открывается только край.
+   Transform корректно учитывается при наведении (у анимированного clip-path в Chrome
+   hover по кнопке не срабатывал). */
+.slide--2 {
+  padding: 0;
+  overflow: hidden;
+  transform: translateX(-100%);
+  animation: wipe-box 6s infinite cubic-bezier(.7, 0, .3, 1);
+}
+
+.slide__in {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 20px;
+  padding: 6.67cqw;
+  color: #fff;
+  background: #121212;
+  transform: translateX(100%);
+  animation: wipe-content 6s infinite cubic-bezier(.7, 0, .3, 1);
+}
+
+.slide--2 .title {
+  font-size: 32px;
+  font-size: 10.67cqw;
+}
+
+.accent {
+  color: #ff4d1c;
+}
+
+/* Цикл 6 с: 0–3 с слайд 1, 3–6 с слайд 2; шторка въезжает слева и уходит вправо */
+@keyframes wipe-box {
+  0%, 47% { transform: translateX(-100%); }
+  53%, 94% { transform: translateX(0); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes wipe-content {
+  0%, 47% { transform: translateX(100%); }
+  53%, 94% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+/* CTA-кнопка: визуально кнопка, но кликабелен весь баннер */
+.cta {
+  position: absolute;
+  left: 6.67%;
+  bottom: 8%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  gap: 2.67cqw;
+  padding: 11px 15px;
+  padding: 3.67cqw 5cqw;
+  font-weight: 700;
+  font-size: 14px;
+  font-size: 4.67cqw;
+  line-height: 1;
+  color: #121212;
+  background: #ff4d1c;
+  border-radius: 2px;
+  transition: background-color .25s ease;
+}
+
+.cta svg {
+  width: 14px;
+  width: 4.67cqw;
+  height: 14px;
+  height: 4.67cqw;
+  transition: transform .25s ease;
+}
+
+.cta:hover,
+.banner:focus-visible .cta {
+  background: #fff;
+}
+
+.cta:hover svg,
+.banner:focus-visible .cta svg {
+  transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+    transform: none;
+  }
+
+  .cta,
+  .cta svg {
+    transition: none;
+  }
+}
+</style>
+</head>
+<body>
+<a class="banner" id="banner" href="https://google.com" target="_blank" rel="noopener" aria-label="Узнать больше">
+  <span class="slide slide--1">
+    <span class="count">01 / 02</span>
+    <span class="title">Ускорьте ваш бизнес</span>
+    <span class="text">Надежные решения для роста</span>
+    <span class="bars" aria-hidden="true">
+      <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </span>
+  </span>
+
+  <span class="slide slide--2">
+    <span class="slide__in">
+      <span class="count">02 / 02</span>
+      <span class="title">Попробуйте <span class="accent">бесплатно</span></span>
+      <span class="cta">
+        Узнать больше
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8h12M8 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </span>
+    </span>
+  </span>
+</a>
+<script>
+(function () {
+  'use strict';
+
+  var DEFAULT_URL = 'https://google.com';
+
+  // Пропускаем только http(s), чтобы через параметр нельзя было подставить javascript: и т.п.
+  function isSafeUrl(value) {
+    try {
+      var url = new URL(value);
+      return url.protocol === 'http:' || url.protocol === 'https:';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Приоритет: ?clickTAG=... в URL → глобальная window.clickTAG (задаёт рекламная сеть) → ссылка по умолчанию.
+  // Имя параметра ищем без учёта регистра: сети пишут clickTAG, clickTag, clicktag.
+  function getClickTag() {
+    var params = new URLSearchParams(window.location.search);
+    var fromQuery = null;
+
+    params.forEach(function (value, key) {
+      if (fromQuery === null && key.toLowerCase() === 'clicktag') {
+        fromQuery = value;
+      }
+    });
+
+    var candidates = [fromQuery, window.clickTAG, window.clickTag];
+    for (var i = 0; i < candidates.length; i++) {
+      if (typeof candidates[i] === 'string' && isSafeUrl(candidates[i].trim())) {
+        return candidates[i].trim();
+      }
+    }
+    return DEFAULT_URL;
+  }
+
+  // Весь баннер — одна ссылка: работают клик, средняя кнопка, Ctrl+клик, Enter с клавиатуры
+  var url = getClickTag();
+  var banners = document.querySelectorAll('a.banner');
+
+  for (var i = 0; i < banners.length; i++) {
+    banners[i].href = url;
+    banners[i].target = '_blank';
+    banners[i].rel = 'noopener noreferrer';
+  }
+})();
+</script>
+</body>
+</html>
